@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Pro Battle Arena</title>
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: radial-gradient(circle at top, #1a1a1a, #000);
+      color: white;
+      text-align: center;
+    }
+
+    h1 {
+      margin-top: 30px;
+      font-size: 32px;
+      text-shadow: 0 0 15px red;
+    }
+
+    .card {
+      background: #111;
+      margin: 20px auto;
+      padding: 20px;
+      width: 90%;
+      max-width: 500px;
+      border-radius: 15px;
+      box-shadow: 0 0 20px red;
+    }
+
+    input {
+      padding: 10px;
+      margin: 8px 0;
+      width: 95%;
+      border-radius: 8px;
+      border: none;
+    }
+
+    button {
+      padding: 10px 20px;
+      margin-top: 10px;
+      border-radius: 8px;
+      border: none;
+      background: red;
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: darkred;
+    }
+
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+<h1>🔥 PRO BATTLE ARENA 🔥</h1>
+
+<div class="card" id="step1">
+  <h2>Team Registration</h2>
+  <input type="text" id="teamName" placeholder="Team Name">
+  <input type="text" id="leaderName" placeholder="Leader Name">
+  <button onclick="nextStep()">Next</button>
+</div>
+
+<div class="card hidden" id="step2">
+  <h2>Enter 5 Players Details</h2>
+  <div id="players"></div>
+  <button onclick="submitTeam()">Submit Team</button>
+</div>
+
+<script>
+emailjs.init("52IJ_AtccRx7ozmub");
+
+let teamName = "";
+let leaderName = "";
+
+function nextStep() {
+  teamName = document.getElementById("teamName").value;
+  leaderName = document.getElementById("leaderName").value;
+
+  if (!teamName || !leaderName) {
+    alert("Fill team info first!");
+    return;
+  }
+
+  document.getElementById("step1").classList.add("hidden");
+  document.getElementById("step2").classList.remove("hidden");
+
+  generatePlayers();
+}
+
+function generatePlayers() {
+  const container = document.getElementById("players");
+  container.innerHTML = "";
+
+  for (let i = 1; i <= 5; i++) {
+    container.innerHTML += `
+      <h3>Player ${i}</h3>
+      <input type="text" id="p${i}phone" placeholder="Phone Number">
+      <input type="text" id="p${i}gameid" placeholder="Game ID">
+      <input type="text" id="p${i}server" placeholder="Server ID">
+    `;
+  }
+}
+
+function submitTeam() {
+
+  let playerData = "";
+
+  for (let i = 1; i <= 5; i++) {
+    const phone = document.getElementById(`p${i}phone`).value;
+    const gameid = document.getElementById(`p${i}gameid`).value;
+    const server = document.getElementById(`p${i}server`).value;
+
+    if (!phone || !gameid || !server) {
+      alert("Fill all player details!");
+      return;
+    }
+
+    playerData += `
+Player ${i}
+Phone: ${phone}
+Game ID: ${gameid}
+Server ID: ${server}
+
+`;
+  }
+
+  emailjs.send("service_dfp49so", "template_5j5srhj", {
+    team_name: teamName,
+    leader_name: leaderName,
+    message: playerData
+  })
+  .then(function() {
+      alert("🔥 Team Registered Successfully!");
+      location.reload();
+  })
+  .catch(function(error) {
+      alert("❌ Email Failed");
+      console.log(error);
+  });
+}
+</script>
+
+</body>
+</html>
